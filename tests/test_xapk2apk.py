@@ -6,7 +6,15 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from xapk2apk import XapkError, convert_xapk, get_apkeditor_jar, get_uber_apk_signer_jar, main
+from xapk2apk import (
+    XapkError,
+    convert_xapk,
+    download_apkeditor_jar,
+    download_uber_apk_signer_jar,
+    get_apkeditor_jar,
+    get_uber_apk_signer_jar,
+    main,
+)
 
 
 class Xapk2ApkTests(unittest.TestCase):
@@ -140,6 +148,82 @@ class Xapk2ApkTests(unittest.TestCase):
 
             self.assertEqual(result, jar)
             download.assert_not_called()
+
+    def test_downloaded_apkeditor_uses_canonical_name(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+
+            class Response:
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, exc_type, exc, traceback):
+                    return False
+
+                def read(self, *_args):
+                    return json.dumps(
+                        {
+                            "assets": [
+                                {
+                                    "name": "APKEditor-1.4.3.jar",
+                                    "browser_download_url": "https://example.test/APKEditor-1.4.3.jar",
+                                }
+                            ]
+                        }
+                    ).encode()
+
+            class BinaryResponse(Response):
+                consumed = False
+
+                def read(self, *_args):
+                    if self.consumed:
+                        return b""
+                    self.consumed = True
+                    return b"jar bytes"
+
+            with patch("xapk2apk.urllib.request.urlopen", side_effect=[Response(), BinaryResponse()]):
+                result = download_apkeditor_jar(root)
+
+            self.assertEqual(result.name, "APKEditor.jar")
+            self.assertEqual(result.read_bytes(), b"jar bytes")
+
+    def test_downloaded_signer_uses_canonical_name(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+
+            class Response:
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, exc_type, exc, traceback):
+                    return False
+
+                def read(self, *_args):
+                    return json.dumps(
+                        {
+                            "assets": [
+                                {
+                                    "name": "uber-apk-signer-1.3.0.jar",
+                                    "browser_download_url": "https://example.test/uber-apk-signer-1.3.0.jar",
+                                }
+                            ]
+                        }
+                    ).encode()
+
+            class BinaryResponse(Response):
+                consumed = False
+
+                def read(self, *_args):
+                    if self.consumed:
+                        return b""
+                    self.consumed = True
+                    return b"signer bytes"
+
+            with patch("xapk2apk.urllib.request.urlopen", side_effect=[Response(), BinaryResponse()]):
+                result = download_uber_apk_signer_jar(root)
+
+            self.assertEqual(result.name, "uber-apk-signer.jar")
+            self.assertEqual(result.read_bytes(), b"signer bytes")
 
     def test_rejects_archives_without_apks(self):
         with tempfile.TemporaryDirectory() as temp:

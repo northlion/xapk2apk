@@ -24,8 +24,15 @@ Helper jars are downloaded only when missing:
 - [APKEditor](https://github.com/REAndroid/APKEditor)
 - [uber-apk-signer](https://github.com/patrickfav/uber-apk-signer)
 
-If a helper jar already exists locally, `xapk2apk` uses it directly and does not
-check GitHub for updates.
+Downloaded helper jars are saved with stable names:
+
+```text
+tools/APKEditor.jar
+tools/uber-apk-signer.jar
+```
+
+If these helper jars already exist locally, `xapk2apk` uses them directly and
+does not check GitHub for updates.
 
 ## Usage
 
@@ -52,7 +59,7 @@ Example progress output:
 [xapk2apk] Using APKEditor: E:\apps\tools\APKEditor.jar (download skipped)
 [xapk2apk] Merging split APKs
 [xapk2apk] Merged APK written: E:\apps\app.apk
-[xapk2apk] Using signer: E:\apps\tools\uber-apk-signer-1.3.0.jar (download skipped)
+[xapk2apk] Using signer: E:\apps\tools\uber-apk-signer.jar (download skipped)
 [xapk2apk] Re-signing merged APK
 [xapk2apk] Signature verified by signer
 [xapk2apk] Done
@@ -61,18 +68,18 @@ Merged standalone APK: E:\apps\app.apk
 
 ## Helper Tool Locations
 
-By default, split APK conversion looks for helper jars in these locations:
+By default, split APK conversion first looks for helper jars in these locations:
 
 ```text
-.\APKEditor.jar
 .\tools\APKEditor.jar
-.\uber-apk-signer.jar
 .\tools\uber-apk-signer.jar
 ```
 
-It also checks these environment variables:
+It also supports these optional locations and environment variables:
 
 ```text
+.\APKEditor.jar
+.\uber-apk-signer.jar
 APKEDITOR_JAR
 UBER_APK_SIGNER_JAR
 ```

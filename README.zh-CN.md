@@ -23,7 +23,14 @@ OBB 文件属于外部应用数据，通常不能无损塞进普通 APK，除非
 - [APKEditor](https://github.com/REAndroid/APKEditor)
 - [uber-apk-signer](https://github.com/patrickfav/uber-apk-signer)
 
-如果本地已经存在依赖 jar，`xapk2apk` 会直接使用本地文件，不会联网检查是否有新版本。
+下载后的依赖 jar 会保存为固定名称：
+
+```text
+tools/APKEditor.jar
+tools/uber-apk-signer.jar
+```
+
+如果这些依赖 jar 已经存在，`xapk2apk` 会直接使用本地文件，不会联网检查是否有新版本。
 
 ## 使用方法
 
@@ -50,7 +57,7 @@ python .\xapk2apk.py .\app.xapk -o .\out\app.apk
 [xapk2apk] Using APKEditor: E:\apps\tools\APKEditor.jar (download skipped)
 [xapk2apk] Merging split APKs
 [xapk2apk] Merged APK written: E:\apps\app.apk
-[xapk2apk] Using signer: E:\apps\tools\uber-apk-signer-1.3.0.jar (download skipped)
+[xapk2apk] Using signer: E:\apps\tools\uber-apk-signer.jar (download skipped)
 [xapk2apk] Re-signing merged APK
 [xapk2apk] Signature verified by signer
 [xapk2apk] Done
@@ -59,18 +66,18 @@ Merged standalone APK: E:\apps\app.apk
 
 ## 依赖工具位置
 
-默认情况下，转换 split APK 时，工具会在下面位置查找依赖 jar：
+默认情况下，转换 split APK 时，工具会优先在下面位置查找依赖 jar：
 
 ```text
-.\APKEditor.jar
 .\tools\APKEditor.jar
-.\uber-apk-signer.jar
 .\tools\uber-apk-signer.jar
 ```
 
-也会读取这些环境变量：
+也支持下面这些可选位置和环境变量：
 
 ```text
+.\APKEditor.jar
+.\uber-apk-signer.jar
 APKEDITOR_JAR
 UBER_APK_SIGNER_JAR
 ```

@@ -237,7 +237,13 @@ def report(progress: ProgressCallback | None, message: str) -> None:
         progress(message)
 
 
-def download_github_asset(repo: str, suffix: str, tools_dir: Path, progress: ProgressCallback | None = None) -> Path:
+def download_github_asset(
+    repo: str,
+    suffix: str,
+    tools_dir: Path,
+    output_name: str,
+    progress: ProgressCallback | None = None,
+) -> Path:
     report(progress, f"Checking latest {repo} release")
     try:
         asset_name, download_url = fetch_latest_release_asset(repo, suffix)
@@ -245,10 +251,10 @@ def download_github_asset(repo: str, suffix: str, tools_dir: Path, progress: Pro
         raise XapkError(f"Could not check {repo} latest release: {exc}") from exc
 
     tools_dir.mkdir(parents=True, exist_ok=True)
-    target = tools_dir / asset_name
+    target = tools_dir / output_name
     temp_target = target.with_suffix(target.suffix + ".download")
 
-    report(progress, f"Downloading {asset_name}")
+    report(progress, f"Downloading {asset_name} as {output_name}")
     request = urllib.request.Request(download_url, headers={"User-Agent": "xapk2apk"})
     try:
         with urllib.request.urlopen(request, timeout=120) as response, temp_target.open("wb") as file:
@@ -265,7 +271,7 @@ def download_github_asset(repo: str, suffix: str, tools_dir: Path, progress: Pro
 
 
 def download_apkeditor_jar(tools_dir: Path, progress: ProgressCallback | None = None) -> Path:
-    return download_github_asset("REAndroid/APKEditor", ".jar", tools_dir, progress)
+    return download_github_asset("REAndroid/APKEditor", ".jar", tools_dir, "APKEditor.jar", progress)
 
 
 def get_apkeditor_jar(
@@ -310,8 +316,6 @@ def find_uber_apk_signer_jar(explicit_path: Path | None) -> Path | None:
             script_dir / "tools" / "uber-apk-signer.jar",
         ]
     )
-    candidates.extend(sorted((cwd / "tools").glob("uber-apk-signer*.jar")) if (cwd / "tools").is_dir() else [])
-    candidates.extend(sorted(cwd.glob("uber-apk-signer*.jar")))
 
     for candidate in candidates:
         if candidate.is_file():
@@ -320,7 +324,7 @@ def find_uber_apk_signer_jar(explicit_path: Path | None) -> Path | None:
 
 
 def download_uber_apk_signer_jar(tools_dir: Path, progress: ProgressCallback | None = None) -> Path:
-    return download_github_asset("patrickfav/uber-apk-signer", ".jar", tools_dir, progress)
+    return download_github_asset("patrickfav/uber-apk-signer", ".jar", tools_dir, "uber-apk-signer.jar", progress)
 
 
 def get_uber_apk_signer_jar(
