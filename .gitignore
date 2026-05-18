@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build and packaging
+build/
+dist/
+*.egg-info/
+
+# Local conversion inputs/outputs
+*.apk
+*.apks
+*.xapk
+*.obb
+*.idsig
+*_apks/
+
+# Downloaded helper tools
+tools/*.jar
+tools/*.download
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
